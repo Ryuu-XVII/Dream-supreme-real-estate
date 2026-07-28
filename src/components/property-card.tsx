@@ -13,7 +13,7 @@ export function PropertyCard({ property }: { property: Property }) {
     >
       <div className="relative aspect-4/3 overflow-hidden">
         <img
-          src={property.media?.thumbnailUrl || property.media?.photoUrls?.[0] || property.photoUrls?.[0] || "/placeholder.jpg"}
+          src={property.media?.thumbnailUrl || property.media?.photoUrls?.[0] || "/placeholder.jpg"}
           alt={property.title}
           loading="lazy"
           width={1200}

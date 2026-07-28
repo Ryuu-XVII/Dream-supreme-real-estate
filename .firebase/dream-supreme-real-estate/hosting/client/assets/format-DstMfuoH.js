@@ -1,0 +1,1 @@
+var e=e=>new Intl.NumberFormat(`en-ZA`,{style:`currency`,currency:`ZAR`,maximumFractionDigits:0}).format(e),t=e=>new Intl.DateTimeFormat(`en-ZA`,{day:`2-digit`,month:`short`,year:`numeric`}).format(new Date(e)),n=e=>Math.floor((Date.now()-new Date(e).getTime())/864e5);export{t as n,e as r,n as t};

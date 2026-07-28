@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { ImagePlus, LayoutGrid, Plus, Rows3, Bed, Bath, Square } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -7,15 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/lib/auth";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import {
   Select,
   SelectContent,
@@ -85,7 +76,11 @@ function PropertiesPage() {
           <Button variant="ghost" size="icon" aria-label="Table view" onClick={() => setView("table")}>
             <Rows3 className={`h-4 w-4 ${view === "table" ? "text-gold" : ""}`} />
           </Button>
-          <AddPropertyDialog />
+          <Button asChild className="bg-gold text-white hover:bg-gold-soft hover:text-gold">
+            <Link to="/dashboard/properties/new">
+              <Plus className="mr-2 h-4 w-4" /> Add Property
+            </Link>
+          </Button>
         </div>
       </div>
 
@@ -95,7 +90,7 @@ function PropertiesPage() {
             <article key={p.id} className="surface-card overflow-hidden">
               <div className="relative aspect-16/10 w-full overflow-hidden">
                 <img
-                  src={p.photoUrls?.[0] || "/placeholder.svg"}
+                  src={p.media?.photoUrls?.[0] || "/placeholder.svg"}
                   alt={p.title}
                   loading="lazy"
                   width={1200}
@@ -150,73 +145,3 @@ function PropertiesPage() {
   );
 }
 
-function AddPropertyDialog() {
-  const [open, setOpen] = useState(false);
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button size="sm">
-          <Plus className="h-4 w-4" /> Add property
-        </Button>
-      </DialogTrigger>
-      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>Add property</DialogTitle>
-          <DialogDescription>Capture the listing details and upload photos.</DialogDescription>
-        </DialogHeader>
-        <div className="grid gap-4">
-          <div className="space-y-1.5">
-            <Label htmlFor="p-address">Address</Label>
-            <Input id="p-address" placeholder="12 Maude Street, Sandton Central" />
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <Label>Type</Label>
-              <Select defaultValue="Sale">
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Sale">Sale</SelectItem>
-                  <SelectItem value="Rental">Rental</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="p-price">Price / Rent (ZAR)</Label>
-              <Input id="p-price" type="number" placeholder="0" />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="p-beds">Beds</Label>
-              <Input id="p-beds" type="number" placeholder="3" />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="p-baths">Baths</Label>
-              <Input id="p-baths" type="number" placeholder="2" />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="p-sqm">Size (m²)</Label>
-              <Input id="p-sqm" type="number" placeholder="180" />
-            </div>
-          </div>
-          <div className="space-y-1.5">
-            <Label>Photos</Label>
-            <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-secondary/50 px-4 py-8 text-center text-sm text-muted-foreground transition-colors hover:border-gold">
-              <ImagePlus className="h-6 w-6 text-gold" />
-              Drag photos here or click to browse
-              <input type="file" multiple accept="image/*" className="hidden" />
-            </label>
-          </div>
-        </div>
-        <DialogFooter>
-          <Button
-            onClick={() => {
-              setOpen(false);
-              toast.success("Property saved", { description: "Mock listing added for this demo." });
-            }}
-          >
-            Save property
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}

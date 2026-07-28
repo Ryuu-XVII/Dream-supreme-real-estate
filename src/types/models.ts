@@ -17,10 +17,20 @@ export interface UserProfile {
 
 export interface PropertyFeatures {
   interior: string[];
+  kitchen: string[];
   exterior: string[];
+  outdoor: string[];
   security: string[];
   ecoAndUtility: string[];
+  parking: string[];
+  other: string[];
   petPolicy: PetPolicy;
+}
+
+export interface SchoolRating {
+  name: string;
+  distance: string;
+  rating?: string;
 }
 
 export interface LocationHierarchy {
@@ -29,6 +39,11 @@ export interface LocationHierarchy {
   suburb: string;
   streetAddress: string;
   unitOrComplexName?: string;
+  estateName?: string;
+  estateFeatures?: string[];
+  nearbyLandmarks?: string[];
+  schoolRatings?: SchoolRating[];
+  crimeAndNeighborhoodInsights?: string;
   coordinates?: {
     latitude: number;
     longitude: number;
@@ -39,6 +54,7 @@ export interface PropertyFinancials {
   depositAmount?: number;
   ratesAndTaxes?: number;
   levies?: number;
+  bodyCorporateLevy?: number;
 }
 
 export interface PropertyMedia {
@@ -46,10 +62,13 @@ export interface PropertyMedia {
   photoUrls: string[];
   matterportUrl?: string;
   youtubeUrl?: string;
+  floorPlanUrl?: string;
+  virtualTourUrl?: string;
 }
 
 export interface Property {
   id?: string;
+  referenceNumber?: string;
   title: string;
   description: string;
   
@@ -57,12 +76,18 @@ export interface Property {
   type: PropertyType;
   listingType: ListingType;
   status: PropertyStatus;
+  onShow?: boolean;
+  badges?: string[];
 
   // Nested Structures
   location: LocationHierarchy;
   financials: PropertyFinancials;
   features: PropertyFeatures;
   media: PropertyMedia;
+
+  // Insights
+  energyEfficiencyRating?: string;
+  availableFrom?: string; // ISO String
 
   // Core Metrics
   bedrooms: number;
@@ -84,7 +109,6 @@ export interface Property {
   address?: string;
   suburb?: string;
   city?: string;
-  photoUrls?: string[];
   amenities?: string[];
 
   createdAt: string;
