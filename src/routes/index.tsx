@@ -17,8 +17,27 @@ import {
 import { listProperties } from "@/services/db/properties";
 import type { Property } from "@/types/models";
 
+const ANY = "any";
+
+type HomeSearch = {
+  location?: string;
+  type?: string;
+  maxPrice?: string;
+  beds?: string;
+  query?: string;
+};
+
 export const Route = createFileRoute("/")({
   component: HomePage,
+  validateSearch: (search: Record<string, unknown>): HomeSearch => {
+    return {
+      location: (search.location as string) || ANY,
+      type: (search.type as string) || ANY,
+      maxPrice: (search.maxPrice as string) || ANY,
+      beds: (search.beds as string) || ANY,
+      query: (search.query as string) || "",
+    };
+  },
   head: () => ({
     meta: [
       { title: "Dream Supreme Properties | Luxury Homes in SA" },
@@ -39,15 +58,35 @@ export const Route = createFileRoute("/")({
   }),
 });
 
-const ANY = "any";
+const SALE_PRICES = [
+  { value: "2000000", label: "Up to R2m" },
+  { value: "5000000", label: "Up to R5m" },
+  { value: "10000000", label: "Up to R10m" },
+  { value: "30000000", label: "Up to R30m" },
+];
+const RENTAL_PRICES = [
+  { value: "20000", label: "Up to R20,000 p/m" },
+  { value: "50000", label: "Up to R50,000 p/m" },
+  { value: "100000", label: "Up to R100,000 p/m" },
+];
 
 function HomePage() {
   const [properties, setProperties] = useState<Property[]>([]);
-  const [location, setLocation] = useState(ANY);
-  const [type, setType] = useState(ANY);
-  const [maxPrice, setMaxPrice] = useState(ANY);
-  const [beds, setBeds] = useState(ANY);
-  const [query, setQuery] = useState("");
+  const searchParams = Route.useSearch();
+  const navigate = Route.useNavigate();
+
+  const location = searchParams.location || ANY;
+  const type = searchParams.type || ANY;
+  const maxPrice = searchParams.maxPrice || ANY;
+  const beds = searchParams.beds || ANY;
+  const query = searchParams.query || "";
+
+  const updateSearch = (newParams: Partial<HomeSearch>) => {
+    navigate({
+      search: (prev) => ({ ...prev, ...newParams }),
+      replace: true,
+    });
+  };
 
   useEffect(() => {
     // Only show available properties on the public storefront
@@ -64,8 +103,13 @@ function HomePage() {
         if (beds !== ANY && p.bedrooms < Number(beds)) return false;
         const price = p.listingPrice || p.rentAmount || 0;
         if (maxPrice !== ANY && price > Number(maxPrice)) return false;
-        if (query && !`${p.title} ${p.address} ${p.suburb}`.toLowerCase().includes(query.toLowerCase()))
-          return false;
+        if (query) {
+          const tokens = query.toLowerCase().split(/\s+/).filter(Boolean);
+          const searchableText = `${p.title} ${p.address} ${p.suburb}`.toLowerCase();
+          if (!tokens.every(token => searchableText.includes(token))) {
+            return false;
+          }
+        }
         return true;
       }),
     [location, type, beds, maxPrice, query, properties],
@@ -101,7 +145,7 @@ function HomePage() {
         <div className="bg-card text-card-foreground rounded-xl shadow-lg border border-border grid gap-4 p-6 md:grid-cols-5 md:items-end">
           <div className="space-y-1.5">
             <Label className="text-xs text-muted-foreground">Location</Label>
-            <Select value={location} onValueChange={setLocation}>
+            <Select value={location} onValueChange={(v) => updateSearch({ location: v })}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value={ANY}>All locations</SelectItem>
@@ -113,7 +157,10 @@ function HomePage() {
           </div>
           <div className="space-y-1.5">
             <Label className="text-xs text-muted-foreground">Property type</Label>
-            <Select value={type} onValueChange={setType}>
+            <Select 
+              value={type} 
+              onValueChange={(v) => updateSearch({ type: v, maxPrice: ANY })}
+            >
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value={ANY}>Sale & Rental</SelectItem>
@@ -124,20 +171,25 @@ function HomePage() {
           </div>
           <div className="space-y-1.5">
             <Label className="text-xs text-muted-foreground">Max price</Label>
-            <Select value={maxPrice} onValueChange={setMaxPrice}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+            <Select 
+              value={maxPrice} 
+              onValueChange={(v) => updateSearch({ maxPrice: v })}
+              disabled={type === ANY}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder={type === ANY ? "Select type first" : undefined} />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value={ANY}>Any price</SelectItem>
-                <SelectItem value="50000">Up to R50 000 p/m</SelectItem>
-                <SelectItem value="7000000">Up to R7m</SelectItem>
-                <SelectItem value="15000000">Up to R15m</SelectItem>
-                <SelectItem value="30000000">Up to R30m</SelectItem>
+                {type !== ANY && (type === "sale" ? SALE_PRICES : RENTAL_PRICES).map(p => (
+                  <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-1.5">
             <Label className="text-xs text-muted-foreground">Bedrooms</Label>
-            <Select value={beds} onValueChange={setBeds}>
+            <Select value={beds} onValueChange={(v) => updateSearch({ beds: v })}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value={ANY}>Any</SelectItem>
@@ -154,7 +206,7 @@ function HomePage() {
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => updateSearch({ query: e.target.value })}
                 placeholder="Suburb or street"
                 className="pl-9"
               />
@@ -174,11 +226,13 @@ function HomePage() {
           <Button
             variant="ghost"
             onClick={() => {
-              setLocation(ANY);
-              setType(ANY);
-              setMaxPrice(ANY);
-              setBeds(ANY);
-              setQuery("");
+              updateSearch({
+                location: ANY,
+                type: ANY,
+                maxPrice: ANY,
+                beds: ANY,
+                query: "",
+              });
             }}
           >
             Reset filters
