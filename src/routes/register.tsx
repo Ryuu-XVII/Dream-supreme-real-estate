@@ -53,7 +53,11 @@ function RegisterPage() {
         createdAt: new Date().toISOString()
       });
       toast.success("Account created successfully");
-      navigate({ to: "/dashboard" });
+      if (role === "agent" || role === "admin") {
+        navigate({ to: "/dashboard" });
+      } else {
+        navigate({ to: "/profile" });
+      }
     } catch (error: any) {
       toast.error(error.message || "Failed to register");
     } finally {
@@ -64,9 +68,13 @@ function RegisterPage() {
   const handleGoogleSignUp = async () => {
     setLoading(true);
     try {
-      await signInWithGoogle(role);
+      const profile = await signInWithGoogle(role);
       toast.success("Account created with Google successfully");
-      navigate({ to: "/dashboard" });
+      if (profile?.role === "agent" || profile?.role === "admin") {
+        navigate({ to: "/dashboard" });
+      } else {
+        navigate({ to: "/profile" });
+      }
     } catch (error: any) {
       toast.error(error.message || "Failed to sign up with Google");
     } finally {

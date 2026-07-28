@@ -1,7 +1,7 @@
 import { Link, Outlet, createFileRoute, useRouterState } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Bell, Building2, Contact2, KanbanSquare, Plus, Search } from "lucide-react";
+import { Bell, Building2, Contact2, KanbanSquare, Plus, Search, Heart, Inbox, LayoutDashboard, FileText, Users, Mail, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -29,9 +29,12 @@ export const Route = createFileRoute("/dashboard")({
 });
 
 const NAV = [
-  { to: "/dashboard/deals", label: "Deals", icon: KanbanSquare },
+  { to: "/dashboard", label: "Overview", icon: LayoutDashboard },
+  { to: "/dashboard/deals", label: "Deal Pipeline", icon: FileText },
   { to: "/dashboard/properties", label: "Properties", icon: Building2 },
-  { to: "/dashboard/contacts", label: "Contacts", icon: Contact2 },
+  { to: "/dashboard/contacts", label: "Contacts", icon: Users },
+  { to: "/dashboard/inbox", label: "Inbox", icon: Mail },
+  { to: "/dashboard/analytics", label: "Analytics", icon: TrendingUp },
 ] as const;
 
 function QuickCreate({ label, title }: { label: string; title: string }) {

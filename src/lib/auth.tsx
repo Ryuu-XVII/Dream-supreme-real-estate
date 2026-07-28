@@ -10,16 +10,16 @@ export type AuthUser = FirebaseUser & Partial<Omit<UserProfile, "email">>;
 interface AuthContextType {
   user: AuthUser | null;
   loading: boolean;
-  signIn: (email: string, pass: string) => Promise<void>;
-  signInWithGoogle: (role?: "user" | "agent" | "admin") => Promise<void>;
+  signIn: (email: string, pass: string) => Promise<any>;
+  signInWithGoogle: (role?: "user" | "agent" | "admin") => Promise<any>;
   signOut: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType>({
   user: null,
   loading: true,
-  signIn: async () => {},
-  signInWithGoogle: async () => {},
+  signIn: async () => null,
+  signInWithGoogle: async () => null,
   signOut: async () => {},
 });
 
@@ -47,21 +47,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signIn = async (email: string, pass: string) => {
-    await signInWithEmailAndPassword(auth, email, pass);
+    const cred = await signInWithEmailAndPassword(auth, email, pass);
+    const profile = await getUser(cred.user.uid);
+    return profile;
   };
 
   const signInWithGoogle = async (role: "user" | "agent" | "admin" = "user") => {
     const provider = new GoogleAuthProvider();
     const cred = await signInWithPopup(auth, provider);
-    const profile = await getUser(cred.user.uid);
+    let profile = await getUser(cred.user.uid);
     if (!profile) {
-      await createUser(cred.user.uid, {
+      profile = {
         name: cred.user.displayName || "Google User",
         email: cred.user.email || "",
         role: role,
         createdAt: new Date().toISOString(),
-      });
+      };
+      await createUser(cred.user.uid, profile);
     }
+    return profile;
   };
 
   const logout = async () => {

@@ -69,14 +69,16 @@ export function ProfileMenu({ variant = "light" }: { variant?: "light" | "dark" 
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
           <Link to="/profile">
-            <User2 className="h-4 w-4" /> My profile
+            <User2 className="h-4 w-4" /> My Profile & Wishlist
           </Link>
         </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <Link to="/dashboard/deals">
-            <LayoutDashboard className="h-4 w-4" /> Agent workspace
-          </Link>
-        </DropdownMenuItem>
+        {user.role !== "user" && (
+          <DropdownMenuItem asChild>
+            <Link to="/dashboard/deals">
+              <LayoutDashboard className="h-4 w-4" /> Agent workspace
+            </Link>
+          </DropdownMenuItem>
+        )}
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onSelect={() => {

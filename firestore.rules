@@ -40,6 +40,11 @@ service cloud.firestore {
       allow create: if isSignedIn();
     }
 
+    match /enquiries/{enquiryId} {
+      allow create: if true;
+      allow read, update, delete: if isAssignedAgent(resource.data) || isAdmin();
+    }
+
     match /deals/{dealId} {
       allow read, update, delete: if isAssignedAgent(resource.data) || isAdmin();
       allow create: if isSignedIn();
