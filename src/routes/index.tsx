@@ -85,6 +85,7 @@ function HomePage() {
     navigate({
       search: (prev) => ({ ...prev, ...newParams }),
       replace: true,
+      resetScroll: false,
     });
   };
 
