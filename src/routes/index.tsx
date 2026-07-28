@@ -98,7 +98,7 @@ function HomePage() {
       </section>
 
       <section className="relative z-10 mx-auto -mt-12 max-w-7xl px-4 sm:px-6">
-        <div className="surface-card grid gap-4 p-5 md:grid-cols-5 md:items-end">
+        <div className="bg-card text-card-foreground rounded-xl shadow-lg border border-border grid gap-4 p-6 md:grid-cols-5 md:items-end">
           <div className="space-y-1.5">
             <Label className="text-xs text-muted-foreground">Location</Label>
             <Select value={location} onValueChange={setLocation}>
