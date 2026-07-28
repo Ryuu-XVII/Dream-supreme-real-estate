@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { ImagePlus, LayoutGrid, Plus, Rows3, Bed, Bath, Square } from "lucide-react";
+import { ImagePlus, LayoutGrid, Plus, Rows3, Bed, Bath, Square, Pencil } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -111,6 +111,11 @@ function PropertiesPage() {
                   <span className="flex items-center gap-1.5"><Square className="h-4 w-4" /> {p.sizeSqm}m²</span>
                 </div>
                 <p className="text-xs text-muted-foreground truncate">{p.location?.streetAddress || p.address}</p>
+                <Button asChild variant="outline" size="sm" className="w-full mt-2">
+                  <Link to="/dashboard/properties/$id/edit" params={{ id: p.id! }}>
+                    <Pencil className="h-3 w-3 mr-2" /> Edit
+                  </Link>
+                </Button>
               </div>
             </article>
           ))}
@@ -126,6 +131,7 @@ function PropertiesPage() {
                 <TableHead>Beds / Baths</TableHead>
                 <TableHead>Size</TableHead>
                 <TableHead className="text-right">Price</TableHead>
+                <TableHead></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -137,6 +143,13 @@ function PropertiesPage() {
                   <TableCell>{p.bedrooms} / {p.bathrooms}</TableCell>
                   <TableCell>{p.sizeSqm} m²</TableCell>
                   <TableCell className="text-right font-semibold">{zar(p.listingPrice || p.rentAmount || 0)}</TableCell>
+                  <TableCell>
+                    <Button asChild variant="ghost" size="sm">
+                      <Link to="/dashboard/properties/$id/edit" params={{ id: p.id! }}>
+                        <Pencil className="h-3 w-3 mr-1" /> Edit
+                      </Link>
+                    </Button>
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>

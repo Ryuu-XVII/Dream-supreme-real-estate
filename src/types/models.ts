@@ -7,13 +7,31 @@ export type DealStatus = "active" | "stalled" | "closed_won" | "closed_lost";
 export type ListingType = "sale" | "rental";
 export type PetPolicy = "Yes" | "No" | "Subject to Approval";
 
+export interface SavedSearch {
+  id?: string;
+  userId: string;
+  name: string;
+  criteria: {
+    listingType?: ListingType;
+    minPrice?: number;
+    maxPrice?: number;
+    bedrooms?: number;
+    bathrooms?: number;
+    suburbs?: string[];
+  };
+  emailAlerts: boolean;
+  createdAt: string;
+}
+
 export interface UserProfile {
   id?: string;
   name: string;
   surname?: string;
   email: string;
   phone?: string;
+  photoURL?: string;
   role: Role;
+  savedProperties?: string[]; // Array of property IDs
   createdAt: string; // ISO string
 }
 

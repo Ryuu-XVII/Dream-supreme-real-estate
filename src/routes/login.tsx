@@ -34,9 +34,13 @@ function LoginPage() {
     if (!email.trim() || !password) return;
     setLoading(true);
     try {
-      await signIn(email.trim(), password);
+      const profile = await signIn(email.trim(), password);
       toast.success("Signed in successfully");
-      navigate({ to: "/dashboard" });
+      if (profile?.role === "agent") {
+        navigate({ to: "/dashboard" });
+      } else {
+        navigate({ to: "/profile" });
+      }
     } catch (error: any) {
       toast.error(error.message || "Failed to sign in");
     } finally {
@@ -47,9 +51,13 @@ function LoginPage() {
   const handleGoogleSignIn = async () => {
     setLoading(true);
     try {
-      await signInWithGoogle(role);
+      const profile = await signInWithGoogle(role);
       toast.success("Signed in with Google successfully");
-      navigate({ to: "/dashboard" });
+      if (profile?.role === "agent") {
+        navigate({ to: "/dashboard" });
+      } else {
+        navigate({ to: "/profile" });
+      }
     } catch (error: any) {
       toast.error(error.message || "Failed to sign in with Google");
     } finally {
@@ -98,6 +106,11 @@ function LoginPage() {
                       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
                   </div>
+                </div>
+                <div className="flex justify-end">
+                  <Link to="/forgot-password" className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-4">
+                    Forgot your password?
+                  </Link>
                 </div>
                 <Button type="submit" className="w-full" disabled={loading}>
                   {loading ? "Logging in..." : "Log in"}

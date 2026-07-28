@@ -10,6 +10,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/auth";
+import { CookieConsent } from "@/components/cookie-consent";
 
 import appCss from "../styles.css?url";
 
@@ -73,7 +74,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   );
 }
 
-export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(  {
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -130,7 +131,8 @@ function RootComponent() {
         <Outlet />
       </AuthProvider>
       <Toaster position="top-right" richColors />
-
+      <CookieConsent />
     </QueryClientProvider>
   );
 }
+

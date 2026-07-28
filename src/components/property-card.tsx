@@ -1,10 +1,45 @@
+import { useState, useEffect } from "react";
 import { Link } from "@tanstack/react-router";
-import { Bath, BedDouble, Ruler, MapPin } from "lucide-react";
+import { Bath, BedDouble, Ruler, MapPin, Heart } from "lucide-react";
+import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+import { useAuth } from "@/lib/auth";
+import { toggleSavedProperty } from "@/services/db/users";
 import { zar } from "@/lib/format";
 import type { Property } from "@/types/models";
 
 export function PropertyCard({ property }: { property: Property }) {
+  const { user } = useAuth();
+  const [isSaved, setIsSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (user && property.id && user.savedProperties?.includes(property.id)) {
+      setIsSaved(true);
+    } else {
+      setIsSaved(false);
+    }
+  }, [user, property.id]);
+
+  const handleToggleSave = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!user || !property.id) {
+      toast.error("Please sign in to save properties");
+      return;
+    }
+    try {
+      setSaving(true);
+      const nowSaved = await toggleSavedProperty(user.uid, property.id);
+      setIsSaved(nowSaved);
+      toast.success(nowSaved ? "Saved to favourites" : "Removed from favourites");
+    } catch (e) {
+      toast.error("Failed to update favourites");
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
     <Link
       to="/properties/$id"
@@ -28,6 +63,14 @@ export function PropertyCard({ property }: { property: Property }) {
             <Badge variant="secondary" className="capitalize">{property.status.replace("_", " ")}</Badge>
           )}
         </div>
+        <button
+          onClick={handleToggleSave}
+          disabled={saving}
+          className={`absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-background/80 backdrop-blur-sm transition-colors hover:bg-background ${isSaved ? "text-red-500" : "text-muted-foreground hover:text-foreground"}`}
+          aria-label={isSaved ? "Remove from favourites" : "Save to favourites"}
+        >
+          <Heart className={`h-4 w-4 ${isSaved ? "fill-current" : ""}`} />
+        </button>
       </div>
       <div className="space-y-3 p-5">
         <div>
