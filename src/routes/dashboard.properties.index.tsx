@@ -19,7 +19,7 @@ import type { Property, PropertyStatus } from "@/types/models";
 import { zar } from "@/lib/format";
 import { listPropertiesByAgent } from "@/services/db/properties";
 
-export const Route = createFileRoute("/dashboard/properties")({
+export const Route = createFileRoute("/dashboard/properties/")({
   component: PropertiesPage,
 });
 
