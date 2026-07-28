@@ -1,31 +1,41 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Mail, Phone, Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { CONTACTS } from "@/data/mock";
+import { listContactsByAgent } from "@/services/db/contacts";
+import type { Contact } from "@/types/models";
+import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/dashboard/contacts")({
   component: ContactsPage,
 });
 
-const TYPES = ["All", "Buyer", "Tenant", "Landlord", "Seller"] as const;
+const TYPES = ["all", "buyer", "tenant", "landlord", "seller"];
 
 function ContactsPage() {
-  const [type, setType] = useState<string>("All");
+  const { user } = useAuth();
+  const [contacts, setContacts] = useState<Contact[]>([]);
+  const [type, setType] = useState<string>("all");
   const [query, setQuery] = useState("");
+
+  useEffect(() => {
+    if (user) {
+      listContactsByAgent(user.uid).then(setContacts).catch(console.error);
+    }
+  }, [user]);
 
   const rows = useMemo(
     () =>
-      CONTACTS.filter((c) => {
-        if (type !== "All" && c.type !== type) return false;
+      contacts.filter((c) => {
+        if (type !== "all" && c.type !== type) return false;
         if (query && !`${c.name} ${c.email} ${c.notes}`.toLowerCase().includes(query.toLowerCase()))
           return false;
         return true;
       }),
-    [type, query],
+    [type, query, contacts],
   );
 
   return (
@@ -50,7 +60,7 @@ function ContactsPage() {
           <Tabs value={type} onValueChange={setType}>
             <TabsList>
               {TYPES.map((t) => (
-                <TabsTrigger key={t} value={t}>{t}</TabsTrigger>
+                <TabsTrigger key={t} value={t} className="capitalize">{t}</TabsTrigger>
               ))}
             </TabsList>
           </Tabs>
@@ -68,7 +78,7 @@ function ContactsPage() {
               </Avatar>
               <div className="min-w-0">
                 <p className="truncate font-semibold text-foreground">{c.name}</p>
-                <Badge variant="secondary" className="mt-0.5">{c.type}</Badge>
+                <Badge variant="secondary" className="mt-0.5 capitalize">{c.type}</Badge>
               </div>
             </div>
             <div className="space-y-1.5 text-sm text-muted-foreground">

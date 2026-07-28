@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Search, ShieldCheck, Handshake, TrendingUp } from "lucide-react";
 import heroImage from "@/assets/hero.jpg";
@@ -14,7 +14,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { PROPERTIES } from "@/data/mock";
+import { listProperties } from "@/services/db/properties";
+import type { Property } from "@/types/models";
 
 export const Route = createFileRoute("/")({
   component: HomePage,
@@ -41,26 +42,33 @@ export const Route = createFileRoute("/")({
 const ANY = "any";
 
 function HomePage() {
+  const [properties, setProperties] = useState<Property[]>([]);
   const [location, setLocation] = useState(ANY);
   const [type, setType] = useState(ANY);
   const [maxPrice, setMaxPrice] = useState(ANY);
   const [beds, setBeds] = useState(ANY);
   const [query, setQuery] = useState("");
 
-  const cities = useMemo(() => [...new Set(PROPERTIES.map((p) => p.city))], []);
+  useEffect(() => {
+    // Only show available properties on the public storefront
+    listProperties("available").then(setProperties).catch(console.error);
+  }, []);
+
+  const cities = useMemo(() => [...new Set(properties.map((p) => p.city))], [properties]);
 
   const results = useMemo(
     () =>
-      PROPERTIES.filter((p) => {
+      properties.filter((p) => {
         if (location !== ANY && p.city !== location) return false;
         if (type !== ANY && p.listingType !== type) return false;
-        if (beds !== ANY && p.beds < Number(beds)) return false;
-        if (maxPrice !== ANY && p.price > Number(maxPrice)) return false;
+        if (beds !== ANY && p.bedrooms < Number(beds)) return false;
+        const price = p.listingPrice || p.rentAmount || 0;
+        if (maxPrice !== ANY && price > Number(maxPrice)) return false;
         if (query && !`${p.title} ${p.address} ${p.suburb}`.toLowerCase().includes(query.toLowerCase()))
           return false;
         return true;
       }),
-    [location, type, beds, maxPrice, query],
+    [location, type, beds, maxPrice, query, properties],
   );
 
   return (
@@ -109,8 +117,8 @@ function HomePage() {
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value={ANY}>Sale & Rental</SelectItem>
-                <SelectItem value="Sale">For Sale</SelectItem>
-                <SelectItem value="Rental">Rental</SelectItem>
+                <SelectItem value="sale">For Sale</SelectItem>
+                <SelectItem value="rental">Rental</SelectItem>
               </SelectContent>
             </Select>
           </div>

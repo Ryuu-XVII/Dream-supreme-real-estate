@@ -2,18 +2,18 @@ import { Link } from "@tanstack/react-router";
 import { Bath, BedDouble, Ruler, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { zar } from "@/lib/format";
-import type { Property } from "@/data/mock";
+import type { Property } from "@/types/models";
 
 export function PropertyCard({ property }: { property: Property }) {
   return (
     <Link
       to="/properties/$id"
-      params={{ id: property.id }}
-      className="group surface-card overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]"
+      params={{ id: property.id! }}
+      className="group surface-card overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-(--shadow-lift)"
     >
-      <div className="relative aspect-[4/3] overflow-hidden">
+      <div className="relative aspect-4/3 overflow-hidden">
         <img
-          src={property.image}
+          src={property.photoUrls?.[0] || "/placeholder.jpg"}
           alt={property.title}
           loading="lazy"
           width={1200}
@@ -21,19 +21,19 @@ export function PropertyCard({ property }: { property: Property }) {
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
         <div className="absolute left-3 top-3 flex gap-2">
-          <Badge className="bg-primary text-primary-foreground">
-            {property.listingType === "Sale" ? "For Sale" : "To Let"}
+          <Badge className="bg-primary text-primary-foreground capitalize">
+            {property.listingType === "sale" ? "For Sale" : "To Let"}
           </Badge>
-          {property.status !== "Available" && (
-            <Badge variant="secondary">{property.status}</Badge>
+          {property.status !== "available" && (
+            <Badge variant="secondary" className="capitalize">{property.status.replace("_", " ")}</Badge>
           )}
         </div>
       </div>
       <div className="space-y-3 p-5">
         <div>
           <p className="text-lg font-bold text-foreground">
-            {zar(property.price)}
-            {property.listingType === "Rental" && (
+            {zar(property.listingPrice || property.rentAmount || 0)}
+            {property.listingType === "rental" && (
               <span className="text-sm font-medium text-muted-foreground"> /month</span>
             )}
           </p>
@@ -45,13 +45,13 @@ export function PropertyCard({ property }: { property: Property }) {
         </div>
         <div className="flex items-center gap-4 border-t border-border pt-3 text-xs text-muted-foreground">
           <span className="flex items-center gap-1.5">
-            <BedDouble className="h-4 w-4 text-gold" /> {property.beds} beds
+            <BedDouble className="h-4 w-4 text-gold" /> {property.bedrooms} beds
           </span>
           <span className="flex items-center gap-1.5">
-            <Bath className="h-4 w-4 text-gold" /> {property.baths} baths
+            <Bath className="h-4 w-4 text-gold" /> {property.bathrooms} baths
           </span>
           <span className="flex items-center gap-1.5">
-            <Ruler className="h-4 w-4 text-gold" /> {property.sqm} m²
+            <Ruler className="h-4 w-4 text-gold" /> {property.sizeSqm} m²
           </span>
         </div>
       </div>

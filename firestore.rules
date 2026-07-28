@@ -1,0 +1,59 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+    
+    // Note: In a real app, checking if a user is an admin might involve 
+    // custom claims or a separate 'users' collection lookup. 
+    // Here we'll mock the admin check by assuming there's a custom claim `admin: true` 
+    // or by letting the owner/agent manage it.
+    function isAdmin() {
+      return request.auth.token.admin == true; 
+    }
+    
+    function isAssignedAgent(resourceData) {
+      return request.auth.uid == resourceData.agentId;
+    }
+
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow write: if isOwner(userId) || isAdmin();
+    }
+
+    match /properties/{propertyId} {
+      allow read: if true;
+      allow update, delete: if isAssignedAgent(resource.data) || isAdmin();
+      allow create: if isSignedIn();
+    }
+
+    match /contacts/{contactId} {
+      allow read, update, delete: if isAssignedAgent(resource.data) || isAdmin();
+      allow create: if isSignedIn();
+    }
+
+    match /deals/{dealId} {
+      allow read, update, delete: if isAssignedAgent(resource.data) || isAdmin();
+      allow create: if isSignedIn();
+      
+      match /activityLog/{logId} {
+        // Need to read the parent deal to check agent assignment
+        allow read, create: if isSignedIn() && (
+          get(/databases/$(database)/documents/deals/$(dealId)).data.agentId == request.auth.uid || isAdmin()
+        );
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

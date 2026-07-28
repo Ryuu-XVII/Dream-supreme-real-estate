@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, notFound, Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { ArrowLeft, Bath, BedDouble, Check, MapPin, Ruler } from "lucide-react";
@@ -8,62 +8,30 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { PROPERTIES } from "@/data/mock";
+import { getProperty } from "@/services/db/properties";
+import type { Property } from "@/types/models";
 import { zar } from "@/lib/format";
 
 export const Route = createFileRoute("/properties/$id")({
-  loader: ({ params }) => {
-    const property = PROPERTIES.find((p) => p.id === params.id);
-    if (!property) throw notFound();
-    return { property };
-  },
-  head: ({ loaderData, params }) => {
-    const property = loaderData?.property;
-    const title = property
-      ? `${property.title} | Dream Supreme Properties`
-      : "Property | Dream Supreme Properties";
-    const description = property
-      ? `${property.beds} bed, ${property.baths} bath, ${property.sqm}m² in ${property.suburb}, ${property.city} — ${zar(property.price)}${property.listingType === "Rental" ? " per month" : ""}.`
-      : "Premium South African property listing.";
-    return {
-      meta: [
-        { title },
-        { name: "description", content: description },
-        { property: "og:title", content: title },
-        { property: "og:description", content: description },
-        { property: "og:type", content: "product" },
-        { property: "og:url", content: `/properties/${params.id}` },
-      ],
-      links: [{ rel: "canonical", href: `/properties/${params.id}` }],
-      scripts: property
-        ? [
-            {
-              type: "application/ld+json",
-              children: JSON.stringify({
-                "@context": "https://schema.org",
-                "@type": "Residence",
-                name: property.title,
-                address: {
-                  "@type": "PostalAddress",
-                  streetAddress: property.address,
-                  addressLocality: property.city,
-                  addressCountry: "ZA",
-                },
-                numberOfBedrooms: property.beds,
-                floorSize: { "@type": "QuantitativeValue", value: property.sqm, unitCode: "MTK" },
-              }),
-            },
-          ]
-        : [],
-    };
-  },
   component: PropertyDetail,
 });
 
 function PropertyDetail() {
-  const { property } = Route.useLoaderData();
+  const { id } = Route.useParams();
+  const [property, setProperty] = useState<Property | null>(null);
   const [active, setActive] = useState(0);
   const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    getProperty(id).then((p) => {
+      setProperty(p);
+      setLoading(false);
+    }).catch((e) => {
+      console.error(e);
+      setLoading(false);
+    });
+  }, [id]);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -72,6 +40,24 @@ function PropertyDetail() {
     });
     setForm({ name: "", email: "", phone: "", message: "" });
   };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <SiteHeader />
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">Loading property...</div>
+      </div>
+    );
+  }
+
+  if (!property) {
+    return (
+      <div className="min-h-screen bg-background">
+        <SiteHeader />
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">Property not found.</div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -83,62 +69,50 @@ function PropertyDetail() {
           </Link>
         </Button>
 
+        <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+          <div className="grid gap-4 md:grid-cols-4 md:grid-rows-2">
+            {property.photoUrls?.slice(0, 5).map((url, i) => (
+              <div
+                key={url}
+                className={`relative overflow-hidden rounded-xl ${
+                  i === 0 ? "md:col-span-2 md:row-span-2" : "hidden md:block"
+                }`}
+              >
+                <img
+                  src={url}
+                  alt={`${property.title} view ${i + 1}`}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            ))}
+          </div>
+        </section>
+
         <div className="grid gap-10 lg:grid-cols-[1.7fr_1fr]">
           <div>
-            <div className="overflow-hidden rounded-xl border border-border">
-              <img
-                src={property.gallery[active]}
-                alt={property.title}
-                width={1200}
-                height={800}
-                className="aspect-[3/2] w-full object-cover"
-              />
-            </div>
-            <div className="mt-3 grid grid-cols-3 gap-3">
-              {property.gallery.map((img: string, i: number) => (
-                <button
-                  key={img}
-                  onClick={() => setActive(i)}
-                  className={`overflow-hidden rounded-lg border-2 transition-colors ${
-                    i === active ? "border-gold" : "border-transparent"
-                  }`}
-                  aria-label={`View photo ${i + 1}`}
-                >
-                  <img
-                    src={img}
-                    alt={`${property.title} photo ${i + 1}`}
-                    loading="lazy"
-                    width={1200}
-                    height={800}
-                    className="aspect-[3/2] w-full object-cover"
-                  />
-                </button>
-              ))}
-            </div>
-
             <div className="mt-8">
               <div className="flex flex-wrap items-center gap-2">
-                <Badge className="bg-primary text-primary-foreground">
-                  {property.listingType === "Sale" ? "For Sale" : "To Let"}
+                <Badge className="bg-primary text-primary-foreground capitalize">
+                  {property.listingType === "sale" ? "For Sale" : "To Let"}
                 </Badge>
-                <Badge variant="secondary">{property.status}</Badge>
+                {property.status !== "available" && (
+                  <Badge variant="secondary" className="capitalize">{property.status.replace("_", " ")}</Badge>
+                )}
               </div>
-              <h1 className="mt-3 text-3xl font-extrabold text-foreground">{property.title}</h1>
-              <p className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
-                <MapPin className="h-4 w-4 text-gold" /> {property.address}, {property.city}
+              <h1 className="mt-4 text-3xl font-extrabold text-foreground sm:text-4xl">{property.title}</h1>
+              <p className="mt-2 flex items-center gap-2 text-muted-foreground">
+                <MapPin className="h-4 w-4" /> {property.address}, {property.city}
               </p>
               <p className="mt-4 text-3xl font-bold text-foreground">
-                {zar(property.price)}
-                {property.listingType === "Rental" && (
-                  <span className="text-base font-medium text-muted-foreground"> /month</span>
-                )}
+                {zar(property.listingPrice || property.rentAmount || 0)}
+                {property.listingType === "rental" && <span className="text-lg font-medium text-muted-foreground"> /month</span>}
               </p>
 
               <div className="mt-6 grid grid-cols-3 gap-4">
                 {[
-                  { icon: BedDouble, label: "Bedrooms", value: property.beds },
-                  { icon: Bath, label: "Bathrooms", value: property.baths },
-                  { icon: Ruler, label: "Floor area", value: `${property.sqm} m²` },
+                  { icon: BedDouble, label: "Bedrooms", value: property.bedrooms },
+                  { icon: Bath, label: "Bathrooms", value: property.bathrooms },
+                  { icon: Ruler, label: "Floor area", value: `${property.sizeSqm} m²` },
                 ].map(({ icon: Icon, label, value }) => (
                   <div key={label} className="surface-card p-4">
                     <Icon className="h-5 w-5 text-gold" />
