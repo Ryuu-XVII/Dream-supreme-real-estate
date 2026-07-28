@@ -13,7 +13,7 @@ export function PropertyCard({ property }: { property: Property }) {
     >
       <div className="relative aspect-4/3 overflow-hidden">
         <img
-          src={property.photoUrls?.[0] || "/placeholder.jpg"}
+          src={property.media?.thumbnailUrl || property.media?.photoUrls?.[0] || property.photoUrls?.[0] || "/placeholder.jpg"}
           alt={property.title}
           loading="lazy"
           width={1200}
@@ -40,7 +40,7 @@ export function PropertyCard({ property }: { property: Property }) {
           <p className="mt-1 line-clamp-1 text-sm font-semibold text-foreground">{property.title}</p>
           <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
             <MapPin className="h-3.5 w-3.5" />
-            {property.suburb}, {property.city}
+            {property.location?.suburb || property.suburb}, {property.location?.city || property.city}
           </p>
         </div>
         <div className="flex items-center gap-4 border-t border-border pt-3 text-xs text-muted-foreground">
@@ -51,7 +51,7 @@ export function PropertyCard({ property }: { property: Property }) {
             <Bath className="h-4 w-4 text-gold" /> {property.bathrooms} baths
           </span>
           <span className="flex items-center gap-1.5">
-            <Ruler className="h-4 w-4 text-gold" /> {property.sizeSqm} m²
+            <Ruler className="h-4 w-4 text-gold" /> {property.sizeSqm || property.erfSizeSqm || 0} m²
           </span>
         </div>
       </div>

@@ -71,7 +71,7 @@ function PropertyDetail() {
 
         <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
           <div className="grid gap-4 md:grid-cols-4 md:grid-rows-2">
-            {property.photoUrls?.slice(0, 5).map((url, i) => (
+            { (property.media?.photoUrls?.length ? property.media.photoUrls : property.photoUrls)?.slice(0, 5).map((url, i) => (
               <div
                 key={url}
                 className={`relative overflow-hidden rounded-xl ${
@@ -101,7 +101,7 @@ function PropertyDetail() {
               </div>
               <h1 className="mt-4 text-3xl font-extrabold text-foreground sm:text-4xl">{property.title}</h1>
               <p className="mt-2 flex items-center gap-2 text-muted-foreground">
-                <MapPin className="h-4 w-4" /> {property.address}, {property.city}
+                <MapPin className="h-4 w-4" /> {property.location?.streetAddress || property.address}, {property.location?.city || property.city}
               </p>
               <p className="mt-4 text-3xl font-bold text-foreground">
                 {zar(property.listingPrice || property.rentAmount || 0)}
@@ -112,7 +112,7 @@ function PropertyDetail() {
                 {[
                   { icon: BedDouble, label: "Bedrooms", value: property.bedrooms },
                   { icon: Bath, label: "Bathrooms", value: property.bathrooms },
-                  { icon: Ruler, label: "Floor area", value: `${property.sizeSqm} m²` },
+                  { icon: Ruler, label: "Floor/Erf area", value: `${property.sizeSqm || property.erfSizeSqm || 0} m²` },
                 ].map(({ icon: Icon, label, value }) => (
                   <div key={label} className="surface-card p-4">
                     <Icon className="h-5 w-5 text-gold" />
@@ -125,9 +125,15 @@ function PropertyDetail() {
               <h2 className="mt-10 text-xl font-bold text-foreground">About this property</h2>
               <p className="mt-3 leading-relaxed text-muted-foreground">{property.description}</p>
 
-              <h2 className="mt-10 text-xl font-bold text-foreground">Amenities</h2>
+              <h2 className="mt-10 text-xl font-bold text-foreground">Amenities & Features</h2>
               <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-                {property.amenities.map((a: string) => (
+                {[
+                  ...(property.features?.interior || []),
+                  ...(property.features?.exterior || []),
+                  ...(property.features?.security || []),
+                  ...(property.features?.ecoAndUtility || []),
+                  ...(property.amenities || [])
+                ].map((a: string) => (
                   <li key={a} className="flex items-center gap-2 text-sm text-foreground">
                     <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gold-soft">
                       <Check className="h-3 w-3 text-gold" />

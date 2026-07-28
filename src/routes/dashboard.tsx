@@ -116,12 +116,16 @@ function DashboardLayout() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex flex-wrap items-center gap-3 border-b border-border bg-card px-4 py-3">
-          <div className="relative min-w-[180px] flex-1">
+          <div className="relative min-w-45 flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input placeholder="Search deals, properties, contacts…" className="pl-9" />
           </div>
           <QuickCreate label="New Deal" title="New deal" />
-          <QuickCreate label="New Property" title="New property" />
+          <Button asChild size="sm" variant="secondary">
+            <Link to="/dashboard/properties/new">
+              <Plus className="h-4 w-4" /> New Property
+            </Link>
+          </Button>
           <Button variant="ghost" size="icon" className="relative" aria-label="Notifications"
             onClick={() => toast("3 unread notifications", { description: "2 stalled deals · 1 new enquiry" })}>
             <Bell className="h-5 w-5" />

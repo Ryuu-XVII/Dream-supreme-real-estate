@@ -18,11 +18,10 @@ export async function listPropertiesByAgent(agentId: string, status?: PropertySt
   if (status) {
     q = query(q, where("status", "==", status));
   }
-  
-  q = query(q, orderBy("createdAt", "desc"));
 
   const snapshot = await getDocs(q);
-  return snapshot.docs.map(doc => doc.data());
+  const props = snapshot.docs.map(doc => doc.data());
+  return props.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
 }
 
 

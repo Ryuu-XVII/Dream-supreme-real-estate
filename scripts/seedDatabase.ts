@@ -51,11 +51,46 @@ async function seed() {
 
   // 3. Properties
   const properties = [
-    { id: "p1", title: "Modern Apartment", description: "A great apartment in Sandton.", suburb: "Sandton Central", city: "Johannesburg", address: "12 Maude Street", type: "apartment", listingType: "sale", bedrooms: 4, bathrooms: 4, sizeSqm: 420, status: "available", listingPrice: 12500000, amenities: ["Pool"], agentId },
-    { id: "p2", title: "Luxury Villa", description: "Stunning views.", suburb: "Camps Bay", city: "Cape Town", address: "8 Theresa Avenue", type: "house", listingType: "sale", bedrooms: 5, bathrooms: 5, sizeSqm: 610, status: "under_offer", listingPrice: 24900000, amenities: ["Pool", "Ocean View"], agentId },
-    { id: "p3", title: "Beach House", description: "Right on the beach.", suburb: "Ballito", city: "Durban", address: "22 Compensation Beach Road", type: "house", listingType: "sale", bedrooms: 4, bathrooms: 3, sizeSqm: 380, status: "sold", listingPrice: 8750000, amenities: ["Beach Access"], agentId },
-    { id: "p4", title: "Family Home", description: "Great for families.", suburb: "Morningside", city: "Johannesburg", address: "45 Rivonia Road", type: "house", listingType: "sale", bedrooms: 4, bathrooms: 3, sizeSqm: 340, status: "available", listingPrice: 6450000, amenities: ["Garden"], agentId },
-    { id: "p5", title: "Cozy Flat", description: "Perfect for young professionals.", suburb: "Bryanston", city: "Johannesburg", address: "9 Ballyclare Drive", type: "apartment", listingType: "rental", bedrooms: 3, bathrooms: 2, sizeSqm: 195, status: "rented", rentAmount: 24500, amenities: ["Gym"], agentId }
+    { 
+      id: "p1", title: "Modern Apartment", description: "A great apartment in Sandton.", type: "apartment", listingType: "sale", status: "available",
+      location: { province: "Gauteng", city: "Johannesburg", suburb: "Sandton Central", streetAddress: "12 Maude Street", coordinates: { latitude: -26.107567, longitude: 28.056702 } },
+      bedrooms: 4, bathrooms: 4, garages: 2, coveredParking: 0, openParking: 0, sizeSqm: 420,
+      listingPrice: 12500000, financials: { ratesAndTaxes: 2000, levies: 3000 },
+      features: { interior: ["Air Conditioning"], exterior: ["Pool"], security: ["24/7 Security"], ecoAndUtility: [], petPolicy: "Subject to Approval" },
+      media: { photoUrls: [] }, agentId 
+    },
+    { 
+      id: "p2", title: "Luxury Villa", description: "Stunning views.", type: "house", listingType: "sale", status: "under_offer",
+      location: { province: "Western Cape", city: "Cape Town", suburb: "Camps Bay", streetAddress: "8 Theresa Avenue" },
+      bedrooms: 5, bathrooms: 5, garages: 3, coveredParking: 0, openParking: 2, sizeSqm: 610, erfSizeSqm: 1100,
+      listingPrice: 24900000, financials: { ratesAndTaxes: 4500 },
+      features: { interior: ["Fireplace"], exterior: ["Pool", "Ocean View", "Garden"], security: ["Alarm", "CCTV"], ecoAndUtility: ["Solar"], petPolicy: "Yes" },
+      media: { photoUrls: [] }, agentId 
+    },
+    { 
+      id: "p3", title: "Beach House", description: "Right on the beach.", type: "house", listingType: "sale", status: "sold",
+      location: { province: "KwaZulu-Natal", city: "Durban", suburb: "Ballito", streetAddress: "22 Compensation Beach Road" },
+      bedrooms: 4, bathrooms: 3, garages: 2, coveredParking: 2, openParking: 0, sizeSqm: 380,
+      listingPrice: 8750000, financials: { ratesAndTaxes: 3200 },
+      features: { interior: [], exterior: ["Beach Access"], security: ["Beams"], ecoAndUtility: [], petPolicy: "Yes" },
+      media: { photoUrls: [] }, agentId 
+    },
+    { 
+      id: "p4", title: "Family Home", description: "Great for families.", type: "house", listingType: "sale", status: "available",
+      location: { province: "Gauteng", city: "Johannesburg", suburb: "Morningside", streetAddress: "45 Rivonia Road" },
+      bedrooms: 4, bathrooms: 3, garages: 2, coveredParking: 0, openParking: 0, sizeSqm: 340, erfSizeSqm: 800,
+      listingPrice: 6450000, financials: { ratesAndTaxes: 2100 },
+      features: { interior: [], exterior: ["Garden"], security: ["Electric Fence"], ecoAndUtility: [], petPolicy: "Yes" },
+      media: { photoUrls: [] }, agentId 
+    },
+    { 
+      id: "p5", title: "Cozy Flat", description: "Perfect for young professionals.", type: "apartment", listingType: "rental", status: "rented",
+      location: { province: "Gauteng", city: "Johannesburg", suburb: "Bryanston", streetAddress: "9 Ballyclare Drive" },
+      bedrooms: 3, bathrooms: 2, garages: 1, coveredParking: 1, openParking: 0, sizeSqm: 195,
+      rentAmount: 24500, financials: { depositAmount: 49000 },
+      features: { interior: [], exterior: ["Gym", "Pool"], security: ["Access Control"], ecoAndUtility: [], petPolicy: "No" },
+      media: { photoUrls: [] }, agentId 
+    }
   ];
 
   for (const p of properties) {
@@ -66,7 +101,7 @@ async function seed() {
   // 4. Deals
   const deals = [
     {
-      id: "d1", dealType: "sale", stage: "offer_made", status: "active", propertyId: "p1", propertyAddressSnapshot: properties[0].address,
+      id: "d1", dealType: "sale", stage: "offer_made", status: "active", propertyId: "p1", propertyAddressSnapshot: properties[0].location.streetAddress,
       agentId, primaryContactId: "c1", primaryContactNameSnapshot: "Thabo Mokoena", value: 12500000,
       targetCloseDate: new Date(Date.now() + 45 * 86400000).toISOString(),
       milestones: [
@@ -76,7 +111,7 @@ async function seed() {
       ]
     },
     {
-      id: "d2", dealType: "rental", stage: "application_submitted", status: "active", propertyId: "p5", propertyAddressSnapshot: properties[4].address,
+      id: "d2", dealType: "rental", stage: "application_submitted", status: "active", propertyId: "p5", propertyAddressSnapshot: properties[4].location.streetAddress,
       agentId, primaryContactId: "c2", primaryContactNameSnapshot: "Lerato Nkosi", value: 24500,
       targetCloseDate: new Date(Date.now() + 14 * 86400000).toISOString(),
       milestones: [

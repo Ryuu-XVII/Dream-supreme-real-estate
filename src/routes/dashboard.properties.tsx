@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useAuth } from "@/lib/auth";
 import {
   Dialog,
   DialogContent,
@@ -34,6 +35,7 @@ export const Route = createFileRoute("/dashboard/properties")({
 const STATUSES: PropertyStatus[] = ["available", "under_offer", "rented", "sold", "off_market"];
 
 function PropertiesPage() {
+  const { user } = useAuth();
   const [status, setStatus] = useState<string>("all");
   const [view, setView] = useState<"grid" | "table">("grid");
   const [properties, setProperties] = useState<Property[]>([]);
@@ -41,9 +43,9 @@ function PropertiesPage() {
 
   useEffect(() => {
     const fetchProperties = async () => {
+      if (!user) return;
       try {
-        // Fetching for a specific agent (e.g. from auth context in a real app)
-        const props = await listPropertiesByAgent("agent123");
+        const props = await listPropertiesByAgent(user.uid);
         setProperties(props);
       } catch (error) {
         console.error("Error fetching properties:", error);
@@ -53,7 +55,7 @@ function PropertiesPage() {
       }
     };
     fetchProperties();
-  }, []);
+  }, [user]);
 
   const rows = useMemo(
     () => properties.filter((p) => status === "all" || p.status === status),
@@ -111,7 +113,7 @@ function PropertiesPage() {
                   <span className="flex items-center gap-1.5"><Bath className="h-4 w-4" /> {p.bathrooms}</span>
                   <span className="flex items-center gap-1.5"><Square className="h-4 w-4" /> {p.sizeSqm}m²</span>
                 </div>
-                <p className="text-xs text-muted-foreground truncate">{p.address}</p>
+                <p className="text-xs text-muted-foreground truncate">{p.location?.streetAddress || p.address}</p>
               </div>
             </article>
           ))}
@@ -132,7 +134,7 @@ function PropertiesPage() {
             <TableBody>
               {rows.map((p) => (
                 <TableRow key={p.id}>
-                  <TableCell className="font-medium">{p.address}</TableCell>
+                  <TableCell className="font-medium">{p.location?.streetAddress || p.address}</TableCell>
                   <TableCell>{p.listingType}</TableCell>
                   <TableCell><Badge variant="secondary">{p.status}</Badge></TableCell>
                   <TableCell>{p.bedrooms} / {p.bathrooms}</TableCell>

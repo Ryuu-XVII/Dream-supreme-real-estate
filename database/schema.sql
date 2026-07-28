@@ -26,22 +26,43 @@ CREATE TABLE contacts (
 );
 
 -- 3. PROPERTIES TABLE
-CREATE TYPE property_type AS ENUM ('apartment', 'house', 'commercial', 'land');
+CREATE TYPE property_type AS ENUM ('apartment', 'house', 'townhouse', 'commercial', 'land', 'farm');
 CREATE TYPE property_status AS ENUM ('available', 'under_offer', 'rented', 'sold', 'off_market');
 
 CREATE TABLE properties (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    address TEXT NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    description TEXT,
+    
+    -- Enums
     type property_type NOT NULL,
+    status property_status NOT NULL DEFAULT 'available',
+    listing_type VARCHAR(50) NOT NULL DEFAULT 'sale',
+    
+    -- JSONB Columns for deep structures
+    location JSONB NOT NULL DEFAULT '{}'::jsonb,
+    financials JSONB NOT NULL DEFAULT '{}'::jsonb,
+    features JSONB NOT NULL DEFAULT '{"interior":[], "exterior":[], "security":[], "ecoAndUtility":[], "petPolicy":"Subject to Approval"}'::jsonb,
+    media JSONB NOT NULL DEFAULT '{"photoUrls":[]}'::jsonb,
+
+    -- Core Metrics
     bedrooms INT DEFAULT 0,
     bathrooms INT DEFAULT 0,
+    garages INT DEFAULT 0,
+    covered_parking INT DEFAULT 0,
+    open_parking INT DEFAULT 0,
     size_sqm NUMERIC(10, 2),
-    status property_status NOT NULL DEFAULT 'available',
+    erf_size_sqm NUMERIC(10, 2),
+
+    -- Extracted for fast querying
     listing_price NUMERIC(15, 2),
     rent_amount NUMERIC(15, 2),
+    
+    -- Meta & References
     owner_contact_id UUID REFERENCES contacts(id) ON DELETE SET NULL,
-    photo_urls TEXT[], -- Array of image URLs
     agent_id VARCHAR(128) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    virtual_phone_proxy VARCHAR(50),
+    
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
