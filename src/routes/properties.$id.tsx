@@ -71,20 +71,25 @@ function PropertyDetail() {
 
         <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
           <div className="grid gap-4 md:grid-cols-4 md:grid-rows-2">
-            { (property.media?.photoUrls?.length ? property.media.photoUrls : property.photoUrls)?.slice(0, 5).map((url, i) => (
-              <div
-                key={url}
-                className={`relative overflow-hidden rounded-xl ${
-                  i === 0 ? "md:col-span-2 md:row-span-2" : "hidden md:block"
-                }`}
-              >
-                <img
-                  src={url}
-                  alt={`${property.title} view ${i + 1}`}
-                  className="h-full w-full object-cover"
-                />
+            {property.media?.photoUrls?.length ? (
+            <div className="grid gap-4 md:grid-cols-2">
+              <img 
+                src={property.media.photoUrls[0]} 
+                alt="Main" 
+                className="w-full h-96 object-cover rounded-2xl" 
+              />
+              <div className="grid grid-cols-2 gap-4">
+                {property.media.photoUrls.slice(1, 5).map((url: string, i: number) => (
+                  <img 
+                    key={i} 
+                    src={url} 
+                    alt={`Gallery ${i}`} 
+                    className="w-full h-44 object-cover rounded-2xl" 
+                  />
+                ))}
               </div>
-            ))}
+            </div>
+            ) : null}
           </div>
         </section>
 
