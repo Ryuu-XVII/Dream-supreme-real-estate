@@ -5,8 +5,8 @@ import { Bell, Building2, Contact2, KanbanSquare, Plus, Search } from "lucide-re
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
+import { ProfileMenu } from "@/components/profile-menu";
+
 import {
   Dialog,
   DialogContent,
@@ -127,13 +127,8 @@ function DashboardLayout() {
             <Bell className="h-5 w-5" />
             <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-gold" />
           </Button>
-          <div className="flex items-center gap-2 rounded-full border border-border py-1 pl-1 pr-3">
-            <Avatar className="h-7 w-7">
-              <AvatarFallback className="bg-primary text-xs text-primary-foreground">JA</AvatarFallback>
-            </Avatar>
-            <span className="text-sm font-medium text-foreground">Jane Agent</span>
-            <Badge variant="secondary" className="hidden sm:inline-flex">Principal</Badge>
-          </div>
+          <ProfileMenu />
+
         </header>
 
         <nav className="flex gap-1 border-b border-border bg-card px-4 py-2 md:hidden">

@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import { Building2, LayoutDashboard } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Building2 } from "lucide-react";
+import { ProfileMenu } from "@/components/profile-menu";
+
 
 export function SiteHeader() {
   return (
@@ -30,12 +31,8 @@ export function SiteHeader() {
             Contact
           </Link>
         </nav>
-        <Button asChild size="sm" variant="secondary">
-          <Link to="/dashboard/deals">
-            <LayoutDashboard className="h-4 w-4" />
-            Agent workspace
-          </Link>
-        </Button>
+        <ProfileMenu />
+
       </div>
     </header>
   );
