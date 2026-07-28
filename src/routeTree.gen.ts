@@ -13,7 +13,9 @@ import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
 import { Route as PropertiesIdRouteImport } from './routes/properties.$id'
+import { Route as DashboardPropertiesRouteImport } from './routes/dashboard.properties'
 import { Route as DashboardDealsRouteImport } from './routes/dashboard.deals'
+import { Route as DashboardContactsRouteImport } from './routes/dashboard.contacts'
 
 const DashboardRoute = DashboardRouteImport.update({
   id: '/dashboard',
@@ -35,22 +37,36 @@ const PropertiesIdRoute = PropertiesIdRouteImport.update({
   path: '/properties/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DashboardPropertiesRoute = DashboardPropertiesRouteImport.update({
+  id: '/properties',
+  path: '/properties',
+  getParentRoute: () => DashboardRoute,
+} as any)
 const DashboardDealsRoute = DashboardDealsRouteImport.update({
   id: '/deals',
   path: '/deals',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardContactsRoute = DashboardContactsRouteImport.update({
+  id: '/contacts',
+  path: '/contacts',
   getParentRoute: () => DashboardRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRouteWithChildren
+  '/dashboard/contacts': typeof DashboardContactsRoute
   '/dashboard/deals': typeof DashboardDealsRoute
+  '/dashboard/properties': typeof DashboardPropertiesRoute
   '/properties/$id': typeof PropertiesIdRoute
   '/dashboard/': typeof DashboardIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/dashboard/contacts': typeof DashboardContactsRoute
   '/dashboard/deals': typeof DashboardDealsRoute
+  '/dashboard/properties': typeof DashboardPropertiesRoute
   '/properties/$id': typeof PropertiesIdRoute
   '/dashboard': typeof DashboardIndexRoute
 }
@@ -58,7 +74,9 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRouteWithChildren
+  '/dashboard/contacts': typeof DashboardContactsRoute
   '/dashboard/deals': typeof DashboardDealsRoute
+  '/dashboard/properties': typeof DashboardPropertiesRoute
   '/properties/$id': typeof PropertiesIdRoute
   '/dashboard/': typeof DashboardIndexRoute
 }
@@ -67,16 +85,26 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/dashboard'
+    | '/dashboard/contacts'
     | '/dashboard/deals'
+    | '/dashboard/properties'
     | '/properties/$id'
     | '/dashboard/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/dashboard/deals' | '/properties/$id' | '/dashboard'
+  to:
+    | '/'
+    | '/dashboard/contacts'
+    | '/dashboard/deals'
+    | '/dashboard/properties'
+    | '/properties/$id'
+    | '/dashboard'
   id:
     | '__root__'
     | '/'
     | '/dashboard'
+    | '/dashboard/contacts'
     | '/dashboard/deals'
+    | '/dashboard/properties'
     | '/properties/$id'
     | '/dashboard/'
   fileRoutesById: FileRoutesById
@@ -117,6 +145,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PropertiesIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dashboard/properties': {
+      id: '/dashboard/properties'
+      path: '/properties'
+      fullPath: '/dashboard/properties'
+      preLoaderRoute: typeof DashboardPropertiesRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/dashboard/deals': {
       id: '/dashboard/deals'
       path: '/deals'
@@ -124,16 +159,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardDealsRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/contacts': {
+      id: '/dashboard/contacts'
+      path: '/contacts'
+      fullPath: '/dashboard/contacts'
+      preLoaderRoute: typeof DashboardContactsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
   }
 }
 
 interface DashboardRouteChildren {
+  DashboardContactsRoute: typeof DashboardContactsRoute
   DashboardDealsRoute: typeof DashboardDealsRoute
+  DashboardPropertiesRoute: typeof DashboardPropertiesRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
 }
 
 const DashboardRouteChildren: DashboardRouteChildren = {
+  DashboardContactsRoute: DashboardContactsRoute,
   DashboardDealsRoute: DashboardDealsRoute,
+  DashboardPropertiesRoute: DashboardPropertiesRoute,
   DashboardIndexRoute: DashboardIndexRoute,
 }
 
