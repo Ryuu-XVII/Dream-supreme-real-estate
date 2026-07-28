@@ -11,7 +11,7 @@ interface AuthContextType {
   user: AuthUser | null;
   loading: boolean;
   signIn: (email: string, pass: string) => Promise<void>;
-  signInWithGoogle: (role?: "user" | "agent") => Promise<void>;
+  signInWithGoogle: (role?: "user" | "agent" | "admin") => Promise<void>;
   signOut: () => Promise<void>;
 }
 
@@ -50,7 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await signInWithEmailAndPassword(auth, email, pass);
   };
 
-  const signInWithGoogle = async (role: "user" | "agent" = "user") => {
+  const signInWithGoogle = async (role: "user" | "agent" | "admin" = "user") => {
     const provider = new GoogleAuthProvider();
     const cred = await signInWithPopup(auth, provider);
     const profile = await getUser(cred.user.uid);

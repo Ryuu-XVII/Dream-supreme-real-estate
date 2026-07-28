@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { ImagePlus, LayoutGrid, Plus, Rows3, Bed, Bath, Square } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -19,7 +19,7 @@ import type { Property, PropertyStatus } from "@/types/models";
 import { zar } from "@/lib/format";
 import { listPropertiesByAgent } from "@/services/db/properties";
 
-export const Route = createFileRoute("/dashboard/properties")({
+export const Route = createFileRoute("/dashboard/properties/")({
   component: PropertiesPage,
 });
 
@@ -27,6 +27,7 @@ const STATUSES: PropertyStatus[] = ["available", "under_offer", "rented", "sold"
 
 function PropertiesPage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [status, setStatus] = useState<string>("all");
   const [view, setView] = useState<"grid" | "table">("grid");
   const [properties, setProperties] = useState<Property[]>([]);
@@ -76,10 +77,11 @@ function PropertiesPage() {
           <Button variant="ghost" size="icon" aria-label="Table view" onClick={() => setView("table")}>
             <Rows3 className={`h-4 w-4 ${view === "table" ? "text-gold" : ""}`} />
           </Button>
-          <Button asChild className="bg-gold text-white hover:bg-gold-soft hover:text-gold">
-            <Link to="/dashboard/properties/new">
-              <Plus className="mr-2 h-4 w-4" /> Add Property
-            </Link>
+          <Button 
+            className="bg-gold text-white hover:bg-gold-soft hover:text-gold"
+            onClick={() => navigate({ to: '/dashboard/properties/new' })}
+          >
+            <Plus className="mr-2 h-4 w-4" /> Add Property
           </Button>
         </div>
       </div>

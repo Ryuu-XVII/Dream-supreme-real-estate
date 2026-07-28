@@ -27,20 +27,28 @@ export const Route = createFileRoute("/register")({
 function RegisterPage() {
   const { signInWithGoogle } = useAuth();
   const navigate = useNavigate();
-  const [form, setForm] = useState({ name: "", email: "", password: "" });
+  const [form, setForm] = useState({ name: "", surname: "", phone: "", email: "", password: "", adminCode: "" });
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [role, setRole] = useState<"user" | "agent">("user");
+  const [role, setRole] = useState<"user" | "agent" | "admin">("user");
 
   const handleEmailSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.email || !form.password || !form.name) return;
+    if (!form.email || !form.password || !form.name || !form.surname || !form.phone) return;
+    
+    if (role === "admin" && form.adminCode !== "SUPREME_ADMIN_2026") {
+      toast.error("Invalid Admin Secret Code");
+      return;
+    }
+
     setLoading(true);
     try {
       const cred = await createUserWithEmailAndPassword(auth, form.email, form.password);
       await setDoc(doc(db, "users", cred.user.uid), {
         name: form.name,
+        surname: form.surname,
         email: form.email,
+        phone: form.phone,
         role: role,
         createdAt: new Date().toISOString()
       });
@@ -70,10 +78,11 @@ function RegisterPage() {
     <div className="flex min-h-screen flex-col bg-background">
       <SiteHeader />
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-16">
-        <Tabs defaultValue="user" onValueChange={(v) => setRole(v as "user" | "agent")} className="w-full">
-          <TabsList className="grid w-full grid-cols-2 mb-6">
+        <Tabs defaultValue="user" onValueChange={(v) => setRole(v as "user" | "agent" | "admin")} className="w-full">
+          <TabsList className="grid w-full grid-cols-3 mb-6">
             <TabsTrigger value="user">Client</TabsTrigger>
             <TabsTrigger value="agent">Agent</TabsTrigger>
+            <TabsTrigger value="admin">Admin</TabsTrigger>
           </TabsList>
           
           <Card>
@@ -84,8 +93,16 @@ function RegisterPage() {
             <CardContent>
               <form className="space-y-4" onSubmit={handleEmailSignUp}>
                 <div className="space-y-1.5">
-                  <Label htmlFor="name">Full Name</Label>
+                  <Label htmlFor="name">First Name</Label>
                   <Input id="name" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="surname">Surname</Label>
+                  <Input id="surname" required value={form.surname} onChange={(e) => setForm({ ...form, surname: e.target.value })} />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="phone">Phone Number</Label>
+                  <Input id="phone" type="tel" required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="email">Email</Label>
@@ -110,6 +127,12 @@ function RegisterPage() {
                     </button>
                   </div>
                 </div>
+                {role === "admin" && (
+                  <div className="space-y-1.5">
+                    <Label htmlFor="adminCode">Secret Admin Code</Label>
+                    <Input id="adminCode" type="password" required value={form.adminCode} onChange={(e) => setForm({ ...form, adminCode: e.target.value })} />
+                  </div>
+                )}
                 <Button type="submit" className="w-full" disabled={loading}>
                   {loading ? "Creating..." : "Register"}
                 </Button>
