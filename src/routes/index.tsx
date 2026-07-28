@@ -54,17 +54,21 @@ function HomePage() {
     listProperties("available").then(setProperties).catch(console.error);
   }, []);
 
-  const cities = useMemo(() => [...new Set(properties.map((p) => p.city))], [properties]);
+  const cities = useMemo(() => [...new Set(properties.map((p) => p.location?.city || p.city).filter((c): c is string => Boolean(c)))], [properties]);
 
   const results = useMemo(
     () =>
       properties.filter((p) => {
-        if (location !== ANY && p.city !== location) return false;
+        const city = p.location?.city || p.city;
+        const address = p.location?.streetAddress || p.address || "";
+        const suburb = p.location?.suburb || p.suburb || "";
+        
+        if (location !== ANY && city !== location) return false;
         if (type !== ANY && p.listingType !== type) return false;
         if (beds !== ANY && p.bedrooms < Number(beds)) return false;
         const price = p.listingPrice || p.rentAmount || 0;
         if (maxPrice !== ANY && price > Number(maxPrice)) return false;
-        if (query && !`${p.title} ${p.address} ${p.suburb}`.toLowerCase().includes(query.toLowerCase()))
+        if (query && !`${p.title} ${address} ${suburb}`.toLowerCase().includes(query.toLowerCase()))
           return false;
         return true;
       }),

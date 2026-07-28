@@ -1,9 +1,11 @@
 export type Role = "user" | "agent" | "admin";
-export type PropertyType = "apartment" | "house" | "commercial" | "land";
+export type PropertyType = "apartment" | "house" | "townhouse" | "land" | "farm" | "commercial";
 export type PropertyStatus = "available" | "under_offer" | "rented" | "sold" | "off_market";
 export type ContactType = "buyer" | "tenant" | "landlord" | "seller";
 export type DealType = "sale" | "rental" | "handover";
 export type DealStatus = "active" | "stalled" | "closed_won" | "closed_lost";
+export type ListingType = "sale" | "rental";
+export type PetPolicy = "Yes" | "No" | "Subject to Approval";
 
 export interface UserProfile {
   id?: string;
@@ -13,25 +15,78 @@ export interface UserProfile {
   createdAt: string; // ISO string
 }
 
+export interface PropertyFeatures {
+  interior: string[];
+  exterior: string[];
+  security: string[];
+  ecoAndUtility: string[];
+  petPolicy: PetPolicy;
+}
+
+export interface LocationHierarchy {
+  province: string;
+  city: string;
+  suburb: string;
+  streetAddress: string;
+  unitOrComplexName?: string;
+  coordinates?: {
+    latitude: number;
+    longitude: number;
+  };
+}
+
+export interface PropertyFinancials {
+  depositAmount?: number;
+  ratesAndTaxes?: number;
+  levies?: number;
+}
+
+export interface PropertyMedia {
+  thumbnailUrl?: string;
+  photoUrls: string[];
+  matterportUrl?: string;
+  youtubeUrl?: string;
+}
+
 export interface Property {
   id?: string;
   title: string;
   description: string;
-  address: string;
-  suburb: string;
-  city: string;
+  
+  // Enums
   type: PropertyType;
-  listingType: "sale" | "rental";
+  listingType: ListingType;
+  status: PropertyStatus;
+
+  // Nested Structures
+  location: LocationHierarchy;
+  financials: PropertyFinancials;
+  features: PropertyFeatures;
+  media: PropertyMedia;
+
+  // Core Metrics
   bedrooms: number;
   bathrooms: number;
-  sizeSqm: number;
-  status: PropertyStatus;
+  garages: number;
+  coveredParking: number;
+  openParking: number;
+  sizeSqm?: number;
+  erfSizeSqm?: number;
+
+  // Pricing & Contact
   listingPrice?: number;
   rentAmount?: number;
   ownerContactId?: string;
-  photoUrls: string[];
-  amenities: string[];
   agentId: string;
+  virtualPhoneProxy?: string;
+
+  // Legacy string equivalents (Optional - kept if they are still used loosely)
+  address?: string;
+  suburb?: string;
+  city?: string;
+  photoUrls?: string[];
+  amenities?: string[];
+
   createdAt: string;
   updatedAt: string;
 }

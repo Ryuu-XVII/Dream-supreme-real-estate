@@ -32,14 +32,13 @@ export function useDealsListener(agentId: string, dealType?: DealType) {
     );
 
     if (dealType) {
-      q = query(q, where("dealType", "==", dealType), orderBy("updatedAt", "desc"));
-    } else {
-      q = query(q, orderBy("updatedAt", "desc"));
+      q = query(q, where("dealType", "==", dealType));
     }
 
     const unsubscribe = onSnapshot(q, 
       (snapshot) => {
         const fetchedDeals = snapshot.docs.map(doc => doc.data());
+        fetchedDeals.sort((a, b) => new Date(b.updatedAt || 0).getTime() - new Date(a.updatedAt || 0).getTime());
         setDeals(fetchedDeals);
         setLoading(false);
       },
@@ -71,7 +70,7 @@ export async function createDeal(
   const propertySnap = await getProperty(dealInput.propertyId);
   const contactSnap = await getContact(dealInput.primaryContactId);
   
-  const propertyAddressSnapshot = propertySnap ? propertySnap.address : "Unknown Address";
+  const propertyAddressSnapshot = propertySnap ? (propertySnap.location?.streetAddress || propertySnap.address || "Unknown Address") : "Unknown Address";
   const primaryContactNameSnapshot = contactSnap ? contactSnap.name : "Unknown Contact";
 
   const milestones = MILESTONES_CONFIG[dealInput.dealType].map(key => ({
