@@ -5,12 +5,12 @@ import { initializeAppCheck, ReCaptchaV3Provider } from "firebase/app-check";
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
-  projectId: "dream-supreme-real-estate",
-  appId: "1:249054290810:web:1bc4795e47461f73c5ecc3",
-  storageBucket: "dream-supreme-real-estate.firebasestorage.app",
-  apiKey: "AIzaSyDYyaGZzD-8b8hzc40aWp9MLb1gi0-ci20",
-  authDomain: "dream-supreme-real-estate.firebaseapp.com",
-  messagingSenderId: "249054290810",
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
 };
 
 // Initialize Firebase

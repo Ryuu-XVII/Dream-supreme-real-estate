@@ -10,7 +10,9 @@ export type PetPolicy = "Yes" | "No" | "Subject to Approval";
 export interface UserProfile {
   id?: string;
   name: string;
+  surname?: string;
   email: string;
+  phone?: string;
   role: Role;
   createdAt: string; // ISO string
 }
