@@ -95,7 +95,7 @@ function PropertyDetail() {
               />
             </div>
             <div className="mt-3 grid grid-cols-3 gap-3">
-              {property.gallery.map((img, i) => (
+              {property.gallery.map((img: string, i: number) => (
                 <button
                   key={img}
                   onClick={() => setActive(i)}
@@ -153,7 +153,7 @@ function PropertyDetail() {
 
               <h2 className="mt-10 text-xl font-bold text-foreground">Amenities</h2>
               <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-                {property.amenities.map((a) => (
+                {property.amenities.map((a: string) => (
                   <li key={a} className="flex items-center gap-2 text-sm text-foreground">
                     <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gold-soft">
                       <Check className="h-3 w-3 text-gold" />
